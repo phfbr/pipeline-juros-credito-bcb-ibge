@@ -238,7 +238,11 @@ fonte = lambda n: base64.b64encode((RAIZ / "assets" / "fontes" / n).read_bytes()
 sql_defasagem = html.escape((RAIZ / "dbt" / "models" / "marts" / "fct_defasagens.sql").read_text(encoding="utf-8"))
 
 CSS = """
-:root{--bg:#f6f5f0;--card:#fff;--bd:#d9d6cc;--tx:#172021;--tx2:#475153;--mu:#646c6e;--ac:#0d6561;--ac-bg:#e4efec;--g2:#8d9293;--grade:#e9e6dd}
+:root{--bg:#f6f5f0;--card:#fff;--bd:#d9d6cc;--tx:#172021;--tx2:#475153;--mu:#646c6e;--ac:#0d6561;--ac-bg:#e4efec;--g2:#8d9293;--grade:#e9e6dd;--faixa:#efece3;color-scheme:light}
+:root[data-tema=escuro]{--bg:#121617;--card:#191f20;--bd:#313a3b;--tx:#e8e6df;--tx2:#bcc1c0;--mu:#949c9d;--ac:#4fb3ab;--ac-bg:#1d3331;--g2:#737b7d;--grade:#272f30;--faixa:#232a2b;color-scheme:dark}
+.tema{margin-left:auto;flex:none;align-self:center;font:500 13px 'DM Sans',system-ui,sans-serif;color:var(--tx2);background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:4px 12px;cursor:pointer}
+.tema:hover{color:var(--tx);border-color:var(--ac)}.tema:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+@media print{.tema{display:none}}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.65 'DM Sans',system-ui,sans-serif}
 a:focus-visible,summary:focus-visible,svg:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
@@ -250,7 +254,7 @@ header{background:var(--card);border-bottom:1px solid var(--bd)}
 h1{font:600 50px/1.1 'Source Serif 4',Georgia,serif;margin:0 0 24px;max-width:880px;letter-spacing:-.018em;text-wrap:balance}
 .abre p.sub{font-size:19px;line-height:1.6;color:var(--tx2);max-width:760px;margin:0}
 nav{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--bd);z-index:2}
-nav .in{display:flex;gap:28px;overflow-x:auto;white-space:nowrap}
+nav .in{display:flex;gap:16px}nav .links{display:flex;gap:28px;overflow-x:auto;white-space:nowrap;min-width:0}
 nav a{color:var(--tx2);text-decoration:none;font-size:14px;padding:13px 0;border-bottom:2px solid transparent}
 nav a:hover{color:var(--tx);border-bottom-color:var(--ac)}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:32px;padding-top:40px}
@@ -286,9 +290,9 @@ th{font-size:12.5px;color:var(--mu);font-weight:600;vertical-align:bottom}tbody 
 figure{margin:0;background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:16px 16px 8px;min-width:0}
 figcaption{font-weight:600;font-size:14px;line-height:1.4}
 svg{width:100%;height:auto;display:block;margin-top:8px;touch-action:pan-y}
-.grade{stroke:var(--grade)}.zero{stroke:var(--tx2)}.eixo{fill:var(--mu);font-size:12.5px}.faixa{fill:#efece3}
+.grade{stroke:var(--grade)}.zero{stroke:var(--tx2)}.eixo{fill:var(--mu);font-size:12.5px}.faixa{fill:var(--faixa)}
 path.a,path.b{fill:none;stroke-linejoin:round;stroke-linecap:round;stroke-width:2}
-path.a{stroke:var(--ac)}path.b{stroke:var(--g2);stroke-width:1.6}.pico{fill:var(--ac);stroke:#fff;stroke-width:2}
+path.a{stroke:var(--ac)}path.b{stroke:var(--g2);stroke-width:1.6}.pico{fill:var(--ac);stroke:var(--card);stroke-width:2}
 .fim.a{fill:var(--ac)}.fim.b{fill:var(--g2)}
 .guia{stroke:var(--tx);stroke-width:1;stroke-dasharray:3 3}
 .leg{display:flex;gap:16px;font-size:12.5px;color:var(--tx2);margin-top:4px}
@@ -305,15 +309,20 @@ details{margin:20px 0}summary{cursor:pointer;color:var(--ac);font-weight:600}
 pre{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:16px;overflow-x:auto;font-size:12.5px;line-height:1.55}
 footer{margin:80px 0 0;background:var(--card);border-top:1px solid var(--bd);font-size:13px;color:var(--mu)}
 footer .in{padding-top:24px;padding-bottom:32px}
-@media(max-width:1000px){section{grid-template-columns:1fr;gap:20px;padding-top:56px}.lado{max-width:680px}.kpis{grid-template-columns:1fr 1fr;gap:24px}}
-@media(max-width:760px){.in{padding:0 18px}h1{font-size:31px}.abre{padding:32px 0}.abre p.sub{font-size:17px}.grid{grid-template-columns:1fr}
+@media(max-width:1000px){section{grid-template-columns:minmax(0,1fr);gap:20px;padding-top:56px}.lado{max-width:680px}.kpis{grid-template-columns:1fr 1fr;gap:24px}}
+@media(max-width:760px){.in{padding:0 18px}h1{font-size:31px}.abre{padding:32px 0}.abre p.sub{font-size:17px}.grid{grid-template-columns:minmax(0,1fr)}
 ol.resp li{grid-template-columns:1fr auto;gap:12px;padding:16px}.metades{grid-column:1/-1}.atraso{text-align:right;max-width:110px}
-ol.fluxo li{grid-template-columns:24px 1fr}ol.fluxo li span{grid-column:2}.kpi b{font-size:32px}nav .in{gap:20px}}
+ol.fluxo li{grid-template-columns:24px 1fr}ol.fluxo li span{grid-column:2}.kpi b{font-size:32px}nav .links{gap:20px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 """
 
 JS = """
 const G=__DADOS__;
+const raiz=document.documentElement,botao=document.getElementById('tema');
+const rotulo=()=>botao.textContent=raiz.dataset.tema==='escuro'?'Modo claro':'Modo escuro';
+botao.addEventListener('click',()=>{raiz.dataset.tema=raiz.dataset.tema==='escuro'?'claro':'escuro';
+  try{localStorage.setItem('tema',raiz.dataset.tema)}catch(e){}rotulo()});
+rotulo();
 document.querySelectorAll('figure[data-g]').forEach(f=>{
   const g=G[f.dataset.g],svg=f.querySelector('svg'),guia=svg.querySelector('.guia'),val=f.querySelector('.val');
   const n=g.x.length,passo=(g.larg-g.esq-g.dir)/(n-1);
@@ -332,7 +341,8 @@ document.querySelectorAll('figure[data-g]').forEach(f=>{
 cartoes_html = "".join(f'<div class="kpi"><span>{a}</span><b>{b}</b><span>{c}</span></div>' for a, b, c in cartoes)
 pagina = f"""<!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Selic, crédito e varejo: Brasil e Goiás</title><style>
+<title>Selic, crédito e varejo: Brasil e Goiás</title>
+<script>(function(){{var t;try{{t=localStorage.getItem('tema')}}catch(e){{}}if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'escuro':'claro';document.documentElement.dataset.tema=t}})()</script><style>
 @font-face{{font-family:'DM Sans';font-weight:400 600;src:url(data:font/woff2;base64,{fonte('DMSans-latin-variavel.woff2')}) format('woff2')}}
 @font-face{{font-family:'Source Serif 4';font-weight:400 600;src:url(data:font/woff2;base64,{fonte('SourceSerif4-latin-variavel.woff2')}) format('woff2')}}
 {CSS}</style></head><body>
@@ -343,7 +353,7 @@ pagina = f"""<!DOCTYPE html>
 <h1>{titulo_resposta}</h1>
 <p class="sub">{resumo}</p>
 </div></div></header>
-<nav aria-label="Seções"><div class="in"><a href="#resposta">Resposta</a><a href="#defasagens">Defasagens</a><a href="#historico">Histórico</a><a href="#ciclos">Ciclos da Selic</a><a href="#goias">Goiás x Brasil</a><a href="#limites">Limitações</a><a href="#pipeline">Pipeline</a></div></nav>
+<nav aria-label="Seções"><div class="in"><div class="links"><a href="#resposta">Resposta</a><a href="#defasagens">Defasagens</a><a href="#historico">Histórico</a><a href="#ciclos">Ciclos da Selic</a><a href="#goias">Goiás x Brasil</a><a href="#limites">Limitações</a><a href="#pipeline">Pipeline</a></div><button type="button" class="tema" id="tema">Modo escuro</button></div></nav>
 <main class="in">
 <div class="kpis">{cartoes_html}</div>
 
