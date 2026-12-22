@@ -1,0 +1,7 @@
+version: 2
+sources:
+  - name: bruto
+    description: Dados como vieram das APIs do BCB (SGS) e do IBGE (agregados), carregados por ingestao/carregar.py.
+    tables:
+      - name: series
+        description: Uma linha por série, território e data de referência.

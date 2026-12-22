@@ -1,0 +1,16 @@
+version: 2
+models:
+  - name: int_selic_mensal
+    description: Meta Selic agregada por mês completo.
+    columns:
+      - name: mes
+        data_tests: [not_null, unique]
+  - name: int_indicadores_mensais
+    description: Indicadores mensais lado a lado, com IPCA em 12 meses, juro real e valores deflacionados.
+    columns:
+      - name: mes
+        data_tests: [not_null, unique]
+      - name: juro_real
+        description: "(1 + Selic média do mês) / (1 + IPCA 12 meses) - 1, em % a.a."
+  - name: int_variacoes_anuais
+    description: Uma linha por mês, território e indicador, com a variação em 12 meses.

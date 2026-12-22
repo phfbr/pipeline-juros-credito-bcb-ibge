@@ -1,0 +1,23 @@
+version: 2
+models:
+  - name: stg_series
+    description: Séries padronizadas, sem datas futuras.
+    columns:
+      - name: serie
+        description: Identificador interno da série (ver ingestao/series.py).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [selic_meta, juros_pf_livre, inadimplencia_pf, concessoes_pf, saldo_credito_pf,
+                         atividade_br, atividade_go, ipca_mensal, ipca_12m_oficial, varejo_volume, desocupacao]
+      - name: territorio
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [Brasil, Goiás]
+      - name: data_referencia
+        description: Dia (Selic), primeiro dia do mês (séries mensais) ou do trimestre (desemprego).
+        data_tests: [not_null]
+      - name: valor
+        data_tests: [not_null]

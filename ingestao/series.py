@@ -15,6 +15,8 @@ BCB = {
 
 # IBGE (API de agregados): id interno -> parâmetros da consulta
 IBGE = {
+    "ipca_12m_oficial": {"tabela": 1737, "variavel": 2265, "localidades": "N1[all]",
+                         "classificacao": None, "periodicidade": "mensal", "unidade": "%"},
     "ipca_mensal": {"tabela": 1737, "variavel": 63, "localidades": "N1[all]",
                     "classificacao": None, "periodicidade": "mensal", "unidade": "%"},
     "varejo_volume": {"tabela": 8880, "variavel": 7170, "localidades": "N1[all]|N3[52]",

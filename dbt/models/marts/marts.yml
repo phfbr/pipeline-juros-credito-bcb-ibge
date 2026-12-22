@@ -1,0 +1,42 @@
+version: 2
+models:
+  - name: fct_indicadores_mensais
+    description: Tabela final com um mês por linha. Base dos gráficos de evolução.
+    columns:
+      - name: mes
+        data_tests: [not_null, unique]
+  - name: fct_comparativo_go_br
+    description: Goiás e Brasil lado a lado em varejo, atividade e desemprego (desemprego é trimestral).
+    columns:
+      - name: mes
+        data_tests: [not_null]
+      - name: indicador
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [varejo, atividade, desocupacao]
+  - name: fct_defasagens
+    description: >
+      Correlação entre a variação em 12 meses da Selic, k meses antes, e a variação em 12 meses de cada
+      indicador. Janelas anuais se sobrepõem, então as observações não são independentes; não há
+      teste de significância nem controle de outros fatores.
+    columns:
+      - name: amostra
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [tudo, sem_pandemia]
+      - name: defasagem_meses
+        data_tests: [not_null]
+      - name: correlacao
+        description: Correlação de Pearson, entre -1 e 1.
+  - name: fct_ciclos_selic
+    description: Um ciclo de alta ou de queda da meta Selic por linha, com indicadores no início e 12 meses depois.
+    columns:
+      - name: ciclo
+        data_tests: [not_null, unique]
+      - name: direcao
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [alta, queda]
