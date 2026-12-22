@@ -144,27 +144,18 @@ def estavel(indicador):
     return r1 * r2 > 0 and min(abs(r1), abs(r2)) >= 0.3
 
 
-def barra(r):
-    """Barra a partir do zero: para a direita se positiva, para a esquerda se negativa."""
-    largura = abs(r) * 50
-    esquerda = 50 if r >= 0 else 50 - largura
-    return f'<span class="barra"><i style="left:{esquerda:.1f}%;width:{largura:.1f}%"></i></span>'
-
-
 ORDEM = ["juros_pf", "inadimplencia_pf", "concessoes_reais", "varejo", "atividade", "desocupacao"]
-linhas_resposta = ""
-for ind_ in ORDEM:
-    ok = estavel(ind_)
-    k, _ = pico("Brasil", ind_)
-    metades = ""
-    for amostra, rotulo in [("ate_2019", "2012–2019"), ("desde_2020", "2020–2026")]:
-        kk, rr = pico("Brasil", ind_, amostra)
-        metades += (f'<div class="metade"><span class="rot">{rotulo}</span>{barra(rr)}'
-                    f'<span class="v">{num(rr, 2, True)} <small>em {kk} m</small></span></div>')
-    atraso = f'<b>{k}</b> {"mês" if k == 1 else "meses"}' if ok else '<span class="sem">sem atraso confiável</span>'
-    linhas_resposta += (f'<li class="{"ok" if ok else "nao"}"><div class="nome">{NOMES[ind_]}'
-                        f'<em>{"Mesma direção nos dois períodos" if ok else "Muda entre os períodos"}</em></div>'
-                        f'<div class="atraso">{atraso}</div><div class="metades">{metades}</div></li>')
+
+
+def celula(indicador, amostra):
+    k, r = pico("Brasil", indicador, amostra)
+    return f"{num(r, 2, True)} <small>({k} {'mês' if k == 1 else 'meses'})</small>"
+
+
+tab_resposta = tabela(
+    ["Indicador", "2012 a 2019", "2020 a 2026", "Período todo", "Mesma direção?"],
+    [[NOMES[i], celula(i, "ate_2019"), celula(i, "desde_2020"), celula(i, "tudo"),
+      "sim" if estavel(i) else "não"] for i in ORDEM])
 
 # ------------------------------------------------------------------ gráficos
 ticks_lag = [(k, str(k)) for k in range(0, 25, 6)]
@@ -226,10 +217,6 @@ for c in ciclos.itertuples():
 kj, rj = pico("Brasil", "juros_pf")
 ki, ri = pico("Brasil", "inadimplencia_pf")
 kc, rc = pico("Brasil", "concessoes_reais")
-titulo_resposta = f"Nos juros, em cerca de {kj} meses. No varejo, os dados não sustentam um prazo."
-resumo = (f"O juro do crédito às famílias acompanha a Selic de perto (correlação {num(rj, 2)}) e isso se repete "
-          f"antes e depois de 2020. Inadimplência ({ki} meses) e novas concessões ({kc} meses) mantêm a direção, "
-          "mas mudam de força e de prazo. Varejo, atividade e desemprego mudam de um período para o outro.")
 assert estavel("juros_pf") and estavel("inadimplencia_pf") and estavel("concessoes_reais")
 assert not any(estavel(i) for i in ["varejo", "atividade", "desocupacao"]), "O texto de resumo precisa ser revisto"
 
@@ -238,82 +225,44 @@ fonte = lambda n: base64.b64encode((RAIZ / "assets" / "fontes" / n).read_bytes()
 sql_defasagem = html.escape((RAIZ / "dbt" / "models" / "marts" / "fct_defasagens.sql").read_text(encoding="utf-8"))
 
 CSS = """
-:root{--bg:#f6f5f0;--card:#fff;--bd:#d9d6cc;--tx:#172021;--tx2:#475153;--mu:#646c6e;--ac:#0d6561;--ac-bg:#e4efec;--g2:#8d9293;--grade:#e9e6dd;--faixa:#efece3;color-scheme:light}
-:root[data-tema=escuro]{--bg:#121617;--card:#191f20;--bd:#313a3b;--tx:#e8e6df;--tx2:#bcc1c0;--mu:#949c9d;--ac:#4fb3ab;--ac-bg:#1d3331;--g2:#737b7d;--grade:#272f30;--faixa:#232a2b;color-scheme:dark}
-.tema{margin-left:auto;flex:none;align-self:center;font:500 13px 'DM Sans',system-ui,sans-serif;color:var(--tx2);background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:4px 12px;cursor:pointer}
-.tema:hover{color:var(--tx);border-color:var(--ac)}.tema:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-@media print{.tema{display:none}}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.65 'DM Sans',system-ui,sans-serif}
-a:focus-visible,summary:focus-visible,svg:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
-.in{max-width:1160px;margin:0 auto;padding:0 32px}
-header{background:var(--card);border-bottom:1px solid var(--bd)}
-.meta{font-size:13px;color:var(--mu);margin:0;padding:18px 0;border-bottom:1px solid var(--grade);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.abre{padding:56px 0 48px}
-.pergunta{font-size:17px;color:var(--ac);font-weight:600;margin:0 0 16px}
-h1{font:600 50px/1.1 'Source Serif 4',Georgia,serif;margin:0 0 24px;max-width:880px;letter-spacing:-.018em;text-wrap:balance}
-.abre p.sub{font-size:19px;line-height:1.6;color:var(--tx2);max-width:760px;margin:0}
-nav{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--bd);z-index:2}
-nav .in{display:flex;gap:16px}nav .links{display:flex;gap:28px;overflow-x:auto;white-space:nowrap;min-width:0}
-nav a{color:var(--tx2);text-decoration:none;font-size:14px;padding:13px 0;border-bottom:2px solid transparent}
-nav a:hover{color:var(--tx);border-bottom-color:var(--ac)}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:32px;padding-top:40px}
-.kpi{border-top:2px solid var(--tx);padding-top:12px}
-.kpi span{display:block;font-size:13px;color:var(--mu);line-height:1.45}
-.kpi span:first-child{color:var(--tx);font-weight:600;font-size:14px}
-.kpi b{display:block;font:600 40px/1.1 'Source Serif 4',serif;margin:8px 0 4px;font-variant-numeric:lining-nums tabular-nums}
-section{display:grid;grid-template-columns:264px minmax(0,1fr);gap:48px;padding-top:80px;scroll-margin-top:0}
-.lado h2{font:600 27px/1.2 'Source Serif 4',Georgia,serif;margin:0 0 12px}
-.lado p{font-size:14.5px;line-height:1.6;color:var(--tx2);margin:0 0 12px}
-ol.resp{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--bd);border-radius:8px}
-ol.resp li{display:grid;grid-template-columns:minmax(0,1fr) 116px 290px;gap:20px;align-items:center;padding:18px 22px;border-bottom:1px solid var(--grade)}
-ol.resp li:last-child{border-bottom:0}
-.nome{font-weight:600;font-size:15px;line-height:1.35}
-.nome em{display:block;width:fit-content;margin-top:8px;font-style:normal;font-weight:400;font-size:12px;padding:1px 8px;border-radius:4px;border:1px solid var(--bd);color:var(--mu)}
-.ok .nome em{background:var(--ac-bg);border-color:var(--ac-bg);color:var(--ac)}
-.atraso{font-size:13px;color:var(--mu)}
-.atraso b{font:600 32px/1 'Source Serif 4',serif;color:var(--tx);margin-right:2px}
-.atraso .sem{display:block;line-height:1.35}
-.metade{display:grid;grid-template-columns:74px 1fr 96px;gap:10px;align-items:center;font-size:12.5px;line-height:1.9}
-.rot{color:var(--mu);white-space:nowrap}.v{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}.v small{color:var(--mu)}
-.barra{position:relative;height:8px;background:var(--grade);border-radius:2px}
-.barra::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--tx2)}
-.barra i{position:absolute;top:0;bottom:0;background:var(--g2)}.ok .barra i{background:var(--ac)}
-.nota{font-size:13px;color:var(--mu);margin:12px 0 0}
-.tw{overflow-x:auto;background:var(--card);border:1px solid var(--bd);border-radius:8px}
-.tw+.tw,.grid+.tw{margin-top:16px}
-table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{text-align:right;padding:11px 12px;border-bottom:1px solid var(--grade);font-variant-numeric:tabular-nums;vertical-align:top}
-th:first-child,td:first-child{text-align:left}td small{color:var(--mu);white-space:nowrap}td:nth-child(2){white-space:nowrap}
-th{font-size:12.5px;color:var(--mu);font-weight:600;vertical-align:bottom}tbody tr:last-child td{border-bottom:0}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-figure{margin:0;background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:16px 16px 8px;min-width:0}
-figcaption{font-weight:600;font-size:14px;line-height:1.4}
-svg{width:100%;height:auto;display:block;margin-top:8px;touch-action:pan-y}
-.grade{stroke:var(--grade)}.zero{stroke:var(--tx2)}.eixo{fill:var(--mu);font-size:12.5px}.faixa{fill:var(--faixa)}
-path.a,path.b{fill:none;stroke-linejoin:round;stroke-linecap:round;stroke-width:2}
-path.a{stroke:var(--ac)}path.b{stroke:var(--g2);stroke-width:1.6}.pico{fill:var(--ac);stroke:var(--card);stroke-width:2}
-.fim.a{fill:var(--ac)}.fim.b{fill:var(--g2)}
+:root{--bg:#fdfcf9;--bd:#d6d3ca;--tx:#1f2324;--tx2:#44494b;--mu:#6a7072;--ac:#0d6561;--g2:#8d9293;--grade:#e8e5dd;--faixa:#f0ede4;color-scheme:light}
+:root[data-tema=escuro]{--bg:#151819;--bd:#353b3d;--tx:#e6e4de;--tx2:#c2c5c4;--mu:#939a9b;--ac:#5cb8b0;--g2:#737b7d;--grade:#282d2f;--faixa:#202526;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.65 'DM Sans',system-ui,sans-serif}
+a{color:var(--ac)}a:focus-visible,summary:focus-visible,svg:focus-visible,button:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+.in{max-width:820px;margin:0 auto;padding:0 24px}
+.topo{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:20px;font-size:14px;color:var(--mu)}
+.tema{flex:none;font:14px 'DM Sans',system-ui,sans-serif;color:var(--tx2);background:none;border:1px solid var(--bd);border-radius:4px;padding:4px 10px;cursor:pointer}
+h1{font:600 36px/1.2 'Source Serif 4',Georgia,serif;margin:48px 0 8px;text-wrap:balance}
+.data{font-size:14px;color:var(--mu);margin:0 0 28px}
+h2{font:600 24px/1.3 'Source Serif 4',Georgia,serif;margin:56px 0 12px}
+p{margin:0 0 16px}
+.sumario{font-size:15px;border-top:1px solid var(--bd);border-bottom:1px solid var(--bd);padding:10px 0;margin:28px 0 0}
+.sumario a{margin-right:16px;display:inline-block}
+.tw{overflow-x:auto;margin:20px 0 8px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:right;padding:8px 0 8px 14px;border-bottom:1px solid var(--grade);font-variant-numeric:tabular-nums;vertical-align:top}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+th{font-weight:600;font-size:13px;color:var(--tx2);border-bottom:1px solid var(--tx);vertical-align:bottom}
+td small{color:var(--mu);white-space:nowrap}
+.nota{font-size:14px;color:var(--mu)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 32px;margin:24px 0 8px}
+figure{margin:0;min-width:0}figcaption{font-weight:600;font-size:14px;line-height:1.4}
+svg{width:100%;height:auto;display:block;margin-top:6px;touch-action:pan-y}
+.grade{stroke:var(--grade)}.zero{stroke:var(--tx2)}.eixo{fill:var(--mu);font-size:13px}.faixa{fill:var(--faixa)}
+path.a,path.b{fill:none;stroke-linejoin:round;stroke-width:1.8}
+path.a{stroke:var(--ac)}path.b{stroke:var(--g2);stroke-width:1.4}.pico,.fim.a{fill:var(--ac)}.fim.b{fill:var(--g2)}
 .guia{stroke:var(--tx);stroke-width:1;stroke-dasharray:3 3}
-.leg{display:flex;gap:16px;font-size:12.5px;color:var(--tx2);margin-top:4px}
-.leg span::before{content:"";display:inline-block;width:14px;height:3px;margin-right:6px;vertical-align:middle;background:var(--ac)}
+.leg{display:flex;gap:16px;font-size:13px;color:var(--tx2)}
+.leg span::before{content:"";display:inline-block;width:14px;height:2px;margin-right:6px;vertical-align:middle;background:var(--ac)}
 .leg span.b::before{background:var(--g2)}
-.val{font-size:12.5px;color:var(--tx2);font-variant-numeric:tabular-nums;min-height:21px}
-ul.pts{list-style:none;margin:0;padding:0;border-top:1px solid var(--bd)}
-ul.pts li{padding:14px 0;border-bottom:1px solid var(--bd);color:var(--tx2)}ul.pts b{color:var(--tx)}
-ol.fluxo{list-style:none;counter-reset:e;margin:0 0 24px;padding:0}
-ol.fluxo li{counter-increment:e;display:grid;grid-template-columns:32px 120px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--bd);color:var(--tx2)}
-ol.fluxo li:first-child{border-top:1px solid var(--bd)}
-ol.fluxo li::before{content:counter(e);font:600 18px 'Source Serif 4',serif;color:var(--ac)}ol.fluxo b{color:var(--tx)}
-details{margin:20px 0}summary{cursor:pointer;color:var(--ac);font-weight:600}
-pre{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:16px;overflow-x:auto;font-size:12.5px;line-height:1.55}
-footer{margin:80px 0 0;background:var(--card);border-top:1px solid var(--bd);font-size:13px;color:var(--mu)}
-footer .in{padding-top:24px;padding-bottom:32px}
-@media(max-width:1000px){section{grid-template-columns:minmax(0,1fr);gap:20px;padding-top:56px}.lado{max-width:680px}.kpis{grid-template-columns:1fr 1fr;gap:24px}}
-@media(max-width:760px){.in{padding:0 18px}h1{font-size:31px}.abre{padding:32px 0}.abre p.sub{font-size:17px}.grid{grid-template-columns:minmax(0,1fr)}
-ol.resp li{grid-template-columns:1fr auto;gap:12px;padding:16px}.metades{grid-column:1/-1}.atraso{text-align:right;max-width:110px}
-ol.fluxo li{grid-template-columns:24px 1fr}ol.fluxo li span{grid-column:2}.kpi b{font-size:32px}nav .links{gap:20px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.val{font-size:13px;color:var(--tx2);min-height:21px;font-variant-numeric:tabular-nums}
+li{margin:0 0 8px}ul{padding-left:20px}
+summary{cursor:pointer;color:var(--ac)}
+pre{border:1px solid var(--bd);padding:14px;overflow-x:auto;font-size:12.5px;line-height:1.55}
+footer{margin:56px 0 40px;border-top:1px solid var(--bd);padding-top:14px;font-size:14px;color:var(--mu)}
+@media(max-width:700px){body{font-size:16px}.grid{grid-template-columns:minmax(0,1fr)}h1{font-size:28px;margin-top:32px}.in{padding:0 18px}}
+@media print{.tema{display:none}}
 """
 
 JS = """
@@ -346,67 +295,57 @@ pagina = f"""<!DOCTYPE html>
 @font-face{{font-family:'DM Sans';font-weight:400 600;src:url(data:font/woff2;base64,{fonte('DMSans-latin-variavel.woff2')}) format('woff2')}}
 @font-face{{font-family:'Source Serif 4';font-weight:400 600;src:url(data:font/woff2;base64,{fonte('SourceSerif4-latin-variavel.woff2')}) format('woff2')}}
 {CSS}</style></head><body>
-<header><div class="in">
-<p class="meta"><span>Projeto de portfólio · Pedro Henrique Barbosa</span><span>Dados públicos do BCB e do IBGE · jan/2012 a {mes(u_real.mes)}</span></p>
-<div class="abre">
-<p class="pergunta">Quando a Selic muda, em quanto tempo isso chega ao crédito e ao varejo?</p>
-<h1>{titulo_resposta}</h1>
-<p class="sub">{resumo}</p>
-</div></div></header>
-<nav aria-label="Seções"><div class="in"><div class="links"><a href="#resposta">Resposta</a><a href="#defasagens">Defasagens</a><a href="#historico">Histórico</a><a href="#ciclos">Ciclos da Selic</a><a href="#goias">Goiás x Brasil</a><a href="#limites">Limitações</a><a href="#pipeline">Pipeline</a></div><button type="button" class="tema" id="tema">Modo escuro</button></div></nav>
 <main class="in">
-<div class="kpis">{cartoes_html}</div>
+<div class="topo"><span>Pedro Henrique Barbosa</span><button type="button" class="tema" id="tema">Modo escuro</button></div>
+<h1>Quanto tempo a Selic leva para chegar ao crédito e ao varejo?</h1>
+<p class="data">Dados do Banco Central e do IBGE, de janeiro de 2012 a {mes(u_real.mes)}</p>
 
-<section id="resposta"><div class="lado"><h2>O que se sustenta</h2>
-<p>Para cada indicador, a maior correlação com a Selic em cada metade do período, testando atrasos de 0 a 24 meses.</p>
-<p>Barra para a direita: sobem juntos. Para a esquerda: andam em direções opostas.</p>
-<p>O número grande é o atraso no período todo, só quando a relação mantém a direção.</p></div>
-<div><ol class="resp">{linhas_resposta}</ol>
-<p class="nota">Correlação entre variações em 12 meses. É associação, não causa. Dados do Brasil.</p></div></section>
+<p>A pergunta que guiou este projeto é simples: quando a taxa básica muda, em quanto tempo isso aparece no crédito das famílias e nas vendas do comércio? Também quis saber se Goiás, onde moro, se comporta como o resto do país.</p>
+<p>No juro do crédito a resposta é clara. Ele acompanha a Selic com uns {kj} meses de diferença (correlação de {num(rj, 2)}), tanto antes quanto depois de 2020. Inadimplência e novas concessões seguem na mesma direção nos dois períodos, só que com força e prazo diferentes. Já para o varejo, a atividade e o desemprego, o resultado muda de um período para o outro, e por isso não dou um prazo.</p>
+<p>Hoje a Selic está em {cartoes[0][1]} ao ano e o juro real em {cartoes[1][1]}. O juro médio do crédito livre às famílias é de {cartoes[2][1]} ao ano, e a inadimplência, de {cartoes[3][1]} em {mes(u_inad.mes)}{", o maior valor desde 2012" if recorde else ""}.</p>
+<p class="sumario"><a href="#resposta">Resultados</a><a href="#defasagens">Defasagens</a><a href="#historico">Histórico</a><a href="#ciclos">Ciclos</a><a href="#goias">Goiás</a><a href="#limites">Limitações</a><a href="#pipeline">Como foi feito</a></p>
 
-<section id="defasagens"><div class="lado"><h2>Quanto tempo leva</h2>
-<p>Cada ponto da curva compara a variação da Selic com a do indicador alguns meses depois, de 0 a 24.</p>
-<p>O ponto marca onde a relação é mais forte no período todo. A linha cinza retira mar/2020 a dez/2021.</p></div>
-<div class="grid">{g_lag}</div></section>
+<h2 id="resposta">Resultados</h2>
+<p>A tabela mostra a correlação entre a variação da Selic em 12 meses e a variação de cada indicador, no atraso em que ela é mais forte. Os atrasos testados vão de 0 a 24 meses. Valor positivo quer dizer que os dois sobem juntos; negativo, que andam em sentidos opostos.</p>
+{tab_resposta}
+<p class="nota">Dados do Brasil. “Mesma direção” exige o mesmo sinal e pelo menos 0,30 nos dois períodos. Correlação não mostra causa.</p>
 
-<section id="historico"><div class="lado"><h2>Desde 2012</h2>
-<p>A faixa mais escura marca a pandemia (mar/2020 a dez/2021).</p>
-<p>Passe o cursor, toque ou use as setas do teclado para ler o valor de um mês.</p></div>
-<div class="grid">{g_tempo}</div></section>
+<h2 id="defasagens">Defasagens</h2>
+<p>Aqui está a curva inteira, atraso por atraso. A linha cinza repete a conta sem os meses de março de 2020 a dezembro de 2021.</p>
+<div class="grid">{g_lag}</div>
 
-<section id="ciclos"><div class="lado"><h2>Doze meses depois de cada virada</h2>
-<p>Um ciclo junta mudanças seguidas da Selic na mesma direção. As colunas comparam o mês de início com 12 meses depois.</p></div>
-<div>{tabela(["Ciclo", "Selic, %", "Juros às famílias, p.p.", "Inadimplência, p.p.", "Concessões, %", "Varejo BR, %", "Varejo GO, %"], tab_ciclos)}
-<p class="nota">* Começou antes de 2012, onde os dados começam. Traço: ainda não há 12 meses de dado. Outros fatores, como a pandemia, pesam em algumas linhas.</p></div></section>
+<h2 id="historico">O que aconteceu desde 2012</h2>
+<p>A área sombreada é o período da pandemia. Dá para ler o valor de cada mês passando o mouse, tocando no gráfico ou usando as setas do teclado.</p>
+<div class="grid">{g_tempo}</div>
 
-<section id="goias"><div class="lado"><h2>Goiás x Brasil</h2>
-<p>A relação com a Selic é fraca ou instável nos dois. Não concluo que Goiás reaja de forma diferente.</p>
-<p>O que muda é a trajetória, sobretudo no varejo. Nos índices, compare o movimento de cada linha, não a distância entre elas.</p></div>
-<div><div class="grid">{g_go}</div>
-{tabela(["Maior correlação, período todo", "Brasil", "Goiás"], tab_go)}
-<p class="nota">A correlação negativa do desemprego no período todo não significa que juro alto o reduz: ela é positiva até 2019 e negativa depois.</p></div></section>
+<h2 id="ciclos">Um ano depois de cada virada</h2>
+<p>Cada ciclo reúne as mudanças seguidas da Selic na mesma direção. A tabela compara o mês em que cada ciclo começou com o mesmo mês do ano seguinte.</p>
+{tabela(["Ciclo", "Selic, %", "Juros às famílias, p.p.", "Inadimplência, p.p.", "Concessões, %", "Varejo BR, %", "Varejo GO, %"], tab_ciclos)}
+<p class="nota">* Este ciclo começou antes de 2012. O traço indica que ainda não passaram 12 meses. Os números de 2020 e 2021 também carregam o efeito da pandemia.</p>
 
-<section id="limites"><div class="lado"><h2>Limitações</h2><p>O que este trabalho não permite afirmar.</p></div>
-<ul class="pts">
-<li><b>Associação não é causa.</b> Não há controle de renda, câmbio, política fiscal ou crédito direcionado.</li>
-<li><b>Sem teste de significância.</b> As janelas de 12 meses se sobrepõem, as observações não são independentes e há poucos ciclos completos.</li>
-<li><b>Muitas defasagens testadas.</b> Escolher o maior valor entre 25 favorece um resultado mais alto do que o real.</li>
-<li><b>Cada metade tem poucos dados</b>, e no desemprego, trimestral, pouco mais de 20 pontos.</li>
-<li><b>Crédito só em nível nacional.</b> Não encontrei série de crédito total a pessoas físicas por estado no catálogo do BCB.</li>
-<li><b>Dados são revisados.</b> O BCB e o IBGE podem alterar valores já publicados.</li></ul></section>
+<h2 id="goias">Goiás e Brasil</h2>
+<p>A relação com a Selic é fraca ou instável nos dois. O que chama atenção é o caminho do varejo goiano, que partiu de um nível bem mais alto e caiu muito entre 2014 e 2017. Nos índices, vale comparar o movimento das linhas e não a distância entre elas.</p>
+<div class="grid">{g_go}</div>
+{tabela(["Maior correlação no período todo", "Brasil", "Goiás"], tab_go)}
+<p class="nota">No desemprego o número do período todo engana: a correlação é positiva até 2019 e negativa depois.</p>
 
-<section id="pipeline"><div class="lado"><h2>Como foi feito</h2><p>Python para buscar e carregar, SQL no dbt para transformar e testar.</p></div>
-<div><ol class="fluxo">
-<li><b>APIs</b><span>BCB (SGS) e IBGE, lidas em Python com repetição em caso de erro.</span></li>
-<li><b>bruto</b><span>Carga no BigQuery com tipos declarados.</span></li>
-<li><b>staging</b><span>Padronização e corte de datas futuras (a meta Selic é publicada adiante).</span></li>
-<li><b>intermediate</b><span>Meses alinhados, juro real e valores sem inflação.</span></li>
-<li><b>marts</b><span>Defasagens, ciclos da Selic e comparativo Goiás x Brasil.</span></li></ol>
-<p><b>Conferências:</b> testes no dbt (nulos, duplicidade, lacunas, datas futuras e IPCA de 12 meses contra o publicado pelo IBGE) e correlações recalculadas em pandas a partir do arquivo bruto.</p>
+<h2 id="limites">Limitações</h2>
+<ul>
+<li>O cálculo não controla renda, câmbio, política fiscal nem crédito direcionado, então não dá para falar em causa.</li>
+<li>Não há teste de significância. As janelas de 12 meses se sobrepõem e há poucos ciclos completos.</li>
+<li>Escolher o maior valor entre 25 atrasos tende a exagerar a relação.</li>
+<li>Cada metade do período tem poucos dados, principalmente no desemprego, que é trimestral.</li>
+<li>O crédito entra só no total do país: não achei no catálogo do Banco Central o total a pessoas físicas por estado.</li>
+<li>O Banco Central e o IBGE revisam números já publicados.</li></ul>
+
+<h2 id="pipeline">Como foi feito</h2>
+<p>Um script em Python busca as séries nas APIs e carrega tudo no BigQuery sem alterar nada. As transformações são em SQL com dbt, em três etapas: limpeza, cálculo dos indicadores mensais (juro real e valores sem inflação) e as tabelas finais que alimentam esta página.</p>
+<p>Para conferir, o dbt testa duplicidade, meses faltando, datas futuras e compara o IPCA de 12 meses calculado aqui com o do IBGE. As correlações também foram refeitas em pandas, a partir do arquivo original. Um detalhe: a meta Selic é publicada com datas futuras, até a próxima reunião do Copom, e precisa ser filtrada.</p>
 <details><summary>Ver o SQL das defasagens</summary><pre><code>{sql_defasagem}</code></pre></details>
-<p><b>Uso de IA:</b> desenvolvi o projeto em parceria com o Claude, da Anthropic. Defini o tema e o escopo e aprovei a pergunta e as decisões de método. O código foi gerado com a IA a partir dos meus pedidos.</p></div></section>
+<p class="nota">Projeto desenvolvido em parceria com o Claude, da Anthropic. Defini o tema e o escopo e aprovei a pergunta e as decisões de método; o código foi gerado com a IA.</p>
+
+<footer>Fontes: Banco Central do Brasil (SGS) e IBGE (IPCA, Pesquisa Mensal de Comércio e PNAD Contínua). Último dado de crédito: {mes(u_juros.mes)}.</footer>
 </main>
-<footer><div class="in">Fontes: Banco Central do Brasil (SGS) e IBGE (IPCA, PMC e PNAD Contínua). Último dado de crédito: {mes(u_juros.mes)}. Tipografia DM Sans e Source Serif 4 (licença OFL).</div></footer>
 <script>{JS.replace('__DADOS__', json.dumps(_graficos, ensure_ascii=False, separators=(',', ':')))}</script>
 </body></html>"""
 
