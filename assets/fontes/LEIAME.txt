@@ -1,0 +1,4 @@
+Fontes embutidas no relatório (docs/index.html), ambas sob a SIL Open Font License 1.1:
+- DM Sans (Colophon Foundry / Google Fonts)
+- Source Serif 4 (Adobe / Google Fonts)
+Arquivos: subconjunto latino em WOFF2 variável, baixados de fonts.gstatic.com.
