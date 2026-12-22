@@ -25,7 +25,7 @@ models:
         data_tests:
           - accepted_values:
               arguments:
-                values: [tudo, sem_pandemia]
+                values: [tudo, sem_pandemia, ate_2019, desde_2020]
       - name: defasagem_meses
         data_tests: [not_null]
       - name: correlacao

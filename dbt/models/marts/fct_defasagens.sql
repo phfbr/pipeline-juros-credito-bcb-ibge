@@ -30,6 +30,11 @@ amostras as (
     -- Sensibilidade: sem os anos em que a pandemia distorce as comparações anuais.
     select 'sem_pandemia' as amostra, * from pares
     where mes not between date '2020-03-01' and date '2021-12-01'
+    union all
+    -- Estabilidade: a relação se mantém em cada metade do período?
+    select 'ate_2019' as amostra, * from pares where mes < date '2020-01-01'
+    union all
+    select 'desde_2020' as amostra, * from pares where mes >= date '2020-01-01'
 )
 
 select

@@ -56,6 +56,10 @@ def main():
                             "y": variacoes[(r.territorio, r.indicador)]})
         if r.amostra == "sem_pandemia":
             par = par[~pandemia]
+        elif r.amostra == "ate_2019":
+            par = par[calendario < "2020-01-01"]
+        elif r.amostra == "desde_2020":
+            par = par[calendario >= "2020-01-01"]
         par = par.dropna()
         if len(par) != r.observacoes:
             raise SystemExit(f"Observações diferentes em {r}: pandas={len(par)}")
