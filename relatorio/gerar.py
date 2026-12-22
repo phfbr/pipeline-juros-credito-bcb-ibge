@@ -344,7 +344,7 @@ pagina = f"""<!DOCTYPE html>
 <details><summary>Ver o SQL das defasagens</summary><pre><code>{sql_defasagem}</code></pre></details>
 <p class="nota">Projeto desenvolvido em parceria com o Claude, da Anthropic. Defini o tema e o escopo e aprovei a pergunta e as decisões de método; o código foi gerado com a IA.</p>
 
-<footer>Fontes: Banco Central do Brasil (SGS) e IBGE (IPCA, Pesquisa Mensal de Comércio e PNAD Contínua). Último dado de crédito: {mes(u_juros.mes)}.</footer>
+<footer><a href="https://github.com/phfbr/pipeline-juros-credito-bcb-ibge">Código no GitHub</a> · <a href="dbt.html">Documentação e linhagem dos modelos (dbt)</a><br>Fontes: Banco Central do Brasil (SGS) e IBGE (IPCA, Pesquisa Mensal de Comércio e PNAD Contínua). Último dado de crédito: {mes(u_juros.mes)}.</footer>
 </main>
 <script>{JS.replace('__DADOS__', json.dumps(_graficos, ensure_ascii=False, separators=(',', ':')))}</script>
 </body></html>"""
